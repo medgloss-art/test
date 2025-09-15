@@ -1,0 +1,116 @@
+erDiagram
+    %% Dimension Tables
+    Account ||--o{ Building : "has many"
+    Building ||--o{ Panel : "contains"
+    Panel ||--o{ Breaker : "contains"
+    Breaker ||--o{ Panel : "downstream_panel_id"
+    Breaker ||--o{ Equipment : "powers"
+    Breaker ||--o{ Circuit : "has 3 circuits"
+    Circuit ||--|| Sensor : "monitored by"
+    
+    %% Fact Tables
+    Circuit ||--o{ SensorMeasurements : "generates"
+    
+    %% Dimension Tables
+    Account {
+        int account_id PK "Surrogate key for data warehouse"
+        string account_name "AI created"
+        string source_account_id "Original system ID"
+        datetime effective_date "Type 2 SCD start date"
+        datetime expiry_date "Type 2 SCD end date"
+        boolean is_current "Current record flag"
+    }
+    
+    Building {
+        int building_id PK "Surrogate key for data warehouse"
+        string building_name
+        int account_id FK "References Account"
+        string timezone
+        string address
+        string source_building_id "Original system ID"
+        datetime effective_date "Type 2 SCD start date"
+        datetime expiry_date "Type 2 SCD end date"
+        boolean is_current "Current record flag"
+    }
+    
+    Panel {
+        int panel_id PK "Surrogate key for data warehouse"
+        string panel_name
+        int building_id FK "References Building"
+        int parent_panel_id FK "Self-referencing for hierarchy"
+        int hierarchy_level "Depth in hierarchy"
+        string hierarchy_path "Full path from root"
+        string source_panel_id "Original system ID"
+        datetime effective_date "Type 2 SCD start date"
+        datetime expiry_date "Type 2 SCD end date"
+        boolean is_current "Current record flag"
+    }
+    
+    Breaker {
+        int breaker_id PK "Surrogate key for data warehouse"
+        string breaker_name
+        int rating
+        int panel_id FK "References Panel"
+        int downstream_panel_id FK "References Panel"
+        string source_breaker_id "Original system ID"
+        datetime effective_date "Type 2 SCD start date"
+        datetime expiry_date "Type 2 SCD end date"
+        boolean is_current "Current record flag"
+    }
+    
+    Equipment {
+        int equipment_id PK "Surrogate key for data warehouse"
+        int breaker_id FK "References Breaker"
+        string end_use
+        string location
+        string source_equipment_id "Original system ID"
+        datetime effective_date "Type 2 SCD start date"
+        datetime expiry_date "Type 2 SCD end date"
+        boolean is_current "Current record flag"
+    }
+    
+    Circuit {
+        int circuit_id PK "Surrogate key for data warehouse"
+        int sensor_id FK "References Sensor"
+        int breaker_id FK "References Breaker"
+        enum phase "A, B, or C - circuit's true phase assignment"
+        boolean is_active "True if this is the correct phase"
+        string source_circuit_id "Original system ID"
+        datetime effective_date "Type 2 SCD start date"
+        datetime expiry_date "Type 2 SCD end date"
+        boolean is_current "Current record flag"
+    }
+    
+    Sensor {
+        int sensor_id PK "Surrogate key for data warehouse"
+        string sensor_name
+        string source_sensor_id "Original system ID"
+        datetime effective_date "Type 2 SCD start date"
+        datetime expiry_date "Type 2 SCD end date"
+        boolean is_current "Current record flag"
+    }
+    
+    %% Fact Table
+    SensorMeasurements {
+        bigint measurement_id PK "Surrogate key"
+        int sensor_id FK "References Sensor"
+        enum phase "A, B, or C - voltage reading for this phase"
+        float voltage "Voltage measurement for the specified phase"
+        datetime timestamp "Measurement timestamp"
+        int year "Partition key - year"
+        int month "Partition key - month"
+        int day "Partition key - day"
+        int hour "Partition key - hour"
+    }
+    
+    %% Historical Phase Changes Table
+    PhaseChangeHistory {
+        bigint change_id PK "Surrogate key"
+        int circuit_id FK "References Circuit"
+        enum old_phase "Previous phase assignment"
+        enum new_phase "New phase assignment"
+        datetime change_timestamp "When change occurred"
+        string change_reason "Reason for phase change"
+        int year "Partition key - year"
+        int month "Partition key - month"
+    }

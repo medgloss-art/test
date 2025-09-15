@@ -1,0 +1,14 @@
+erDiagram
+    Sensor ||--o{ SensorMeasurements : "generates"
+
+    Sensor {
+        int id PK
+        string name
+    }
+
+    SensorMeasurements {
+        int sensor_id FK "Sensor measuring all three phases"
+        enum phase "A, B, or C - voltage reading for this phase"
+        float voltage "Voltage measurement for the specified phase"
+        datetime timestamp
+    }

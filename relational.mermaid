@@ -1,0 +1,51 @@
+erDiagram
+    Account ||--o{ Building : "has many"
+    Building ||--o{ Panel : "contains"
+    Panel ||--o{ Breaker : "contains"
+    Breaker ||--o{ Panel : "downstream_panel_id"
+    Circuit }|--o{ Equipment : "3 phase breaker power"
+    Circuit }|--|| Breaker : "3 phase breaker"
+
+    
+    Account {
+        int id PK
+        string name
+    }
+    
+    Building {
+        int id PK
+        int account_id FK
+        string name
+        string timezone
+        string address
+    }
+    
+    Panel {
+        int id PK
+        string name
+        int building_id FK
+    }
+    
+    Breaker {
+        int id PK
+        string name
+        int rating
+        int panel_id FK
+        int downstream_panel_id FK
+    }
+    
+    Equipment {
+        int id PK
+        int breaker_id FK
+        string end_use
+        string location
+    }
+    
+    Circuit {
+        int id PK
+        int sensor_id FK "One sensor per circuit"
+        int breaker_id FK "Breaker has 3 circuits (A, B, C)"
+        enum phase "A, B, or C - circuit's true phase assignment"
+        boolean is_active "True if this is the correct phase"
+    }
+    
